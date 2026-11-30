@@ -2,4 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://byteacre.tech/</loc></url>
   <url><loc>https://byteacre.tech/privacy.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/speed-meter.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/mic-mute.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/step-recorder.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/pub-opener.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/app-lock.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/key-cast.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/reconnect.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/system-meter.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/key-sounds.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/camera-light.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/keyboard-lock.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/volume-cap.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/oled-care.html</loc></url>
+  <url><loc>https://byteacre.tech/apps/lock-keys.html</loc></url>
 </urlset>
