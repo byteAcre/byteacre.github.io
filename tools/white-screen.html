@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White Screen: full-screen white, black or any color, free</title>
+<meta name="description" content="Fill your screen with plain white, black or any color. Use it as a light, for cleaning the screen, or as a background. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/white-screen.html">
+<meta property="og:title" content="White Screen: full-screen white, black or any color, free">
+<meta property="og:description" content="Fill your screen with plain white, black or any color. Use it as a light, for cleaning the screen, or as a background. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/white-screen.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "White screen", "url": "https://byteacre.tech/tools/white-screen.html", "description": "Fill your screen with plain white, black or any color. Use it as a light, for cleaning the screen, or as a background.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / White screen</div>
+<div class="wrap"><div class="thead"><h1>White screen</h1><p class="lead">Fill your screen with plain white, black or any color. Use it as a light, for cleaning the screen, or as a background.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<div class="tbar"><button class="btn p" type="button" id="go">Fill the screen with white</button>
+<label>Brightness <input type="range" id="bri" min="5" max="100" value="100"> <span id="briv">100%</span></label></div>
+<p class="say" id="say">Press <b>Esc</b> or click to come back. The arrow keys <b>↑</b> and <b>↓</b> change the brightness. The screen stays on while the color is showing.</p>
+<p class="pick">Or pick another color:</p><div class="sw" id="sw"></div>
+<div class="tbar rec"><label>Your own color <input type="color" id="own" value="#5c6eff"></label><button class="btn" type="button" id="goown">Use this color</button></div>
+</div>
+<div id="full" hidden tabindex="-1" role="dialog" aria-label="Full-screen color"><p id="hint"></p></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},f=$('full'),hint=$('hint'),bri=$('bri'),col='#ffffff',name='White',t,was=false,lock=null,from;
+var C=[['White','#ffffff'],['Black','#000000'],['Warm white','#ffe0b0'],['Red','#ff0000'],['Green','#00ff00'],['Blue','#0000ff'],['Yellow','#ffff00'],['Pink','#ff4fa3']];
+C.forEach(function(c){var b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+c[1]+'"></i>'+c[0];b.onclick=function(){open(c[0],c[1],b)};$('sw').appendChild(b)});
+function paint(){var k=bri.value/100;f.style.background='rgb('+[1,3,5].map(function(i){return Math.round(parseInt(col.substr(i,2),16)*k)}).join(',')+')';$('briv').textContent=bri.value+'%'}
+function tip(){hint.innerHTML='<b>'+name+(col==='#000000'?'':', '+bri.value+'% bright')+'</b> <span>Click or press Esc to come back.</span>';hint.className='';f.style.cursor='';clearTimeout(t);t=setTimeout(function(){hint.className='off';f.style.cursor='none'},2500)}
+function awake(){if(!navigator.wakeLock||f.hidden||lock)return;navigator.wakeLock.request('screen').then(function(l){if(f.hidden){l.release();return}lock=l;l.addEventListener('release',function(){lock=null})}).catch(function(){})}
+function open(n,c,b){name=n;col=c;from=b;f.hidden=false;document.documentElement.style.overflow='hidden';paint();tip();f.focus();awake();
+  was=false;if(f.requestFullscreen)f.requestFullscreen({navigationUI:'hide'}).then(function(){was=true;if(f.hidden&&document.fullscreenElement)document.exitFullscreen()}).catch(function(){})}
+function close(){if(f.hidden)return;f.hidden=true;clearTimeout(t);document.documentElement.style.overflow='';if(lock)lock.release();if(document.fullscreenElement)document.exitFullscreen();if(from)from.focus()}
+bri.oninput=paint;f.onclick=close;
+document.addEventListener('fullscreenchange',function(){if(was&&!document.fullscreenElement)close()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)awake()});
+document.addEventListener('keydown',function(e){if(f.hidden)return;
+  if(e.key==='Escape')close();else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();bri.value=+bri.value+(e.key==='ArrowUp'?5:-5);paint();tip()}});
+$('go').onclick=function(){open('White','#ffffff',this)};$('goown').onclick=function(){open('Your color',$('own').value,this)};
+})();
+</script>
+
+<div class="getapp"><img src="../images/oled-care.png" alt="" width="64" height="64"><div class="t"><h2>Want idle screens black by themselves?</h2><p>OLED Care turns idle screens black and dims the taskbar, but never during videos, games or calls.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9N9KM5X5MT4K" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/oled-care.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>What is a white screen good for?</h3><ul><li>A soft light for video calls or photos</li><li>Seeing dust and fingerprints while you clean the screen (switch it to black for smears)</li><li>Tracing a drawing</li><li>A plain background for product photos</li></ul><h3>What is a black screen good for?</h3><p>It makes a second monitor dark without switching it off, so your windows stay where they are. On an OLED screen, black pixels are off and use almost no power.</p><h3>Does the screen stay on?</h3><p>Yes, in current browsers, for as long as the color is showing. Windows may still switch it off when the battery is low.</p><h3>It isn&#x27;t bright enough</h3><p>The page can't go brighter than your screen setting. Raise the brightness in Windows or on the monitor.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><b>Mic test</b><span>See your voice on a level meter, then record and play it back.</span><i>Start test</i></a><a href="keyboard-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><b>Keyboard test</b><span>Press keys and see which ones work, including several at once.</span><i>Start test</i></a><a href="webcam-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/></svg><b>Webcam test</b><span>See your camera picture, its resolution and frames per second.</span><i>Start test</i></a><a href="dead-pixel-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="13" y="8" width="2.6" height="2.6" fill="currentColor"/></svg><b>Dead pixel test</b><span>Fill the screen with plain colors to find dead pixels and burn-in.</span><i>Start test</i></a><a href="mouse-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v4"/></svg><b>Mouse test</b><span>Check every button, the wheel, faulty double-clicks and your click speed.</span><i>Start test</i></a><a href="refresh-rate-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/><path d="M12 8v4l2.6 1.8"/></svg><b>Refresh rate test</b><span>See how many Hz your screen really runs at, and compare the motion.</span><i>Start test</i></a><a href="speaker-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.2 9a4.4 4.4 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"/></svg><b>Speaker test</b><span>Check left and right, low and high tones, and Bluetooth sound delay.</span><i>Start test</i></a><a href="controller-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.4 2.4 0 0 1-4.2 2L16 15.5H8l-2.1 2.1a2.4 2.4 0 0 1-4.2-2L2.6 11a5 5 0 0 1 4.9-4z"/><path d="M8 9.7v3M6.5 11.2h3M15 11.2h.01M17.5 11.2h.01"/></svg><b>Controller test</b><span>Check every button, both sticks for drift, and vibration.</span><i>Start test</i></a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="../apps/camera-light.html"><img src="../images/camera-light.png" alt="" width="44" height="44">Camera Light</a><a href="../apps/keyboard-lock.html"><img src="../images/keyboard-lock.png" alt="" width="44" height="44">Keyboard Lock</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Free browser tools, and apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller Test: buttons, stick drift and vibration, free</title>
+<meta name="description" content="Check the buttons, triggers, sticks and vibration of your Xbox, PlayStation or other controller, and measure stick drift. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/controller-test.html">
+<meta property="og:title" content="Controller Test: buttons, stick drift and vibration, free">
+<meta property="og:description" content="Check the buttons, triggers, sticks and vibration of your Xbox, PlayStation or other controller, and measure stick drift. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/controller-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Controller test", "url": "https://byteacre.tech/tools/controller-test.html", "description": "Check the buttons, triggers, sticks and vibration of your Xbox, PlayStation or other controller, and measure stick drift.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Controller test</div>
+<div class="wrap"><div class="thead"><h1>Controller test</h1><p class="lead">Check the buttons, triggers, sticks and vibration of your Xbox, PlayStation or other controller, and measure stick drift.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<p class="say" id="say" role="status">Connect your controller by cable or Bluetooth, then press any button on it.</p>
+<div id="pad" hidden>
+<div class="tbar"><label id="devl">Controller <select id="dev"></select></label></div>
+<div class="sticks"><div><svg viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true"><circle r="1"/><path d="M-1 0H1M0-1V1"/><circle class="dot" id="d0" r=".11"/></svg><p>Left stick <b id="s0">0.00</b></p></div><div><svg viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true"><circle r="1"/><path d="M-1 0H1M0-1V1"/><circle class="dot" id="d1" r=".11"/></svg><p>Right stick <b id="s1">0.00</b></p></div></div>
+<div class="tbar rec"><button class="btn p" type="button" id="drift">Check for stick drift</button><button class="btn" type="button" id="vib">Test vibration</button></div>
+<p class="small" id="dsay">Put the controller down, don’t touch the sticks, then start the drift check.</p>
+<div class="pbtns" id="btns"></div>
+<p class="small"><b id="done">0</b> buttons have worked so far.</p>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cur=-1,raf=0,seen={},built='',m=null;
+var NAMES=['A / Cross','B / Circle','X / Square','Y / Triangle','LB / L1','RB / R1','LT / L2','RT / R2','View / Share','Menu / Options','Left stick click','Right stick click','D-pad up','D-pad down','D-pad left','D-pad right','Xbox / PS'];
+function msg(t,c){$('say').textContent=t;$('say').className='say '+(c||'')}
+function pads(){try{return [].slice.call(navigator.getGamepads()).filter(function(p){return p&&p.connected})}catch(e){return []}}
+function pick(){return pads().filter(function(p){return p.index===cur})[0]}
+function list(){var a=pads(),sel=$('dev');if(!pick()&&a.length)cur=a[0].index;sel.textContent='';a.forEach(function(p){var o=document.createElement('option');o.value=p.index;o.textContent=p.id.replace(/\s*\((STANDARD GAMEPAD\s*)?Vendor.*$/i,'')||'Controller '+(p.index+1);o.selected=p.index===cur;sel.appendChild(o)});$('devl').hidden=a.length<2;
+  if(!a.length){cancelAnimationFrame(raf);raf=0;cur=-1;m=null;$('drift').disabled=false;$('pad').hidden=true;msg('No controller is connected. Connect one and press any button on it.');return}
+  $('pad').hidden=false;msg(sel.options[sel.selectedIndex].textContent+' is connected. Press every button and move both sticks.','good');if(!raf)raf=requestAnimationFrame(tick)}
+function build(p){built=p.index+p.id;seen={};$('done').textContent='0';$('btns').textContent='';p.buttons.forEach(function(b,i){var s=document.createElement('span');s.textContent=p.mapping==='standard'&&NAMES[i]||'Button '+(i+1);s.appendChild(document.createElement('i'));$('btns').appendChild(s)});
+  $('vib').hidden=!(p.vibrationActuator&&p.vibrationActuator.playEffect)}
+function tick(){raf=requestAnimationFrame(tick);var p=pick();if(!p)return;if(built!==p.index+p.id)build(p);
+  p.buttons.forEach(function(b,i){var e=$('btns').children[i],on=b.pressed||b.value>.1;if(on&&!seen[i]){seen[i]=1;$('done').textContent=Object.keys(seen).length+' of '+p.buttons.length}
+    var c=on?'dn':seen[i]?'ok':'';if(e.className!==c)e.className=c;e.lastChild.style.width=Math.round(b.value*100)+'%'});
+  for(var k=0;k<2;k++){var x=p.axes[k*2]||0,y=p.axes[k*2+1]||0,r=Math.sqrt(x*x+y*y);$('d'+k).setAttribute('cx',x);$('d'+k).setAttribute('cy',y);$('s'+k).textContent=r.toFixed(2);if(m)m.max[k]=Math.max(m.max[k],r)}
+  if(m&&performance.now()>m.end){var a=m.max,w=Math.max(a[0],a[1]);m=null;$('drift').disabled=false;
+    $('dsay').textContent='At rest: left stick '+a[0].toFixed(2)+', right stick '+a[1].toFixed(2)+'. '+(w<.05?'No drift.':w<.12?'A little movement. Most games ignore this much.':w<.5?'This is drift: '+(a[0]>=a[1]?'the left':'the right')+' stick reports movement by itself. A larger “dead zone” in the game hides it.':'That is a lot. Did you touch the stick? Try again without touching it.')}}
+$('drift').onclick=function(){m={end:performance.now()+3000,max:[0,0]};$('drift').disabled=true;$('dsay').textContent='Checking for 3 seconds. Don’t touch the sticks…'};
+$('vib').onclick=function(){var p=pick();if(p)p.vibrationActuator.playEffect('dual-rumble',{duration:700,strongMagnitude:1,weakMagnitude:1}).then(function(r){if(r!=='complete')$('dsay').textContent='The controller didn’t report vibration back. Try a cable.'}).catch(function(){$('dsay').textContent='This controller can’t vibrate from the browser.'})};
+$('dev').onchange=function(){cur=+this.value;m=null;$('drift').disabled=false;list()};
+window.addEventListener('gamepadconnected',list);window.addEventListener('gamepaddisconnected',list);
+if(!navigator.getGamepads)msg('This browser can’t read controllers. Try a current Edge, Chrome or Firefox.','bad');else if(pads().length)list();
+})();
+</script>
+
+</div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>The page doesn&#x27;t see my controller</h3><ul><li>Press a button on it: browsers show a controller only after you use it.</li><li>Try a USB cable that carries data, not only power.</li><li>Close Steam or other programs that take over the controller, then reload this page.</li></ul><h3>What is stick drift?</h3><p>A stick that reports movement while nobody touches it, so your character walks or looks around alone. The cause is usually wear or dust inside the stick.</p><h3>How much is too much?</h3><p>Most sticks rest at a value below about 0.05. Many games ignore small movements up to about 0.10 to 0.20. Above that, you will probably notice it.</p><h3>Vibration doesn&#x27;t work</h3><p>Not every browser and controller can do this together. Try a cable and a current Edge or Chrome before you blame the controller.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><b>Mic test</b><span>See your voice on a level meter, then record and play it back.</span><i>Start test</i></a><a href="keyboard-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><b>Keyboard test</b><span>Press keys and see which ones work, including several at once.</span><i>Start test</i></a><a href="webcam-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/></svg><b>Webcam test</b><span>See your camera picture, its resolution and frames per second.</span><i>Start test</i></a><a href="dead-pixel-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="13" y="8" width="2.6" height="2.6" fill="currentColor"/></svg><b>Dead pixel test</b><span>Fill the screen with plain colors to find dead pixels and burn-in.</span><i>Start test</i></a><a href="mouse-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v4"/></svg><b>Mouse test</b><span>Check every button, the wheel, faulty double-clicks and your click speed.</span><i>Start test</i></a><a href="white-screen.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M8 21h8M12 17v4"/></svg><b>White screen</b><span>Fill the screen with white, black or any color, and keep it on.</span><i>Open</i></a><a href="refresh-rate-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/><path d="M12 8v4l2.6 1.8"/></svg><b>Refresh rate test</b><span>See how many Hz your screen really runs at, and compare the motion.</span><i>Start test</i></a><a href="speaker-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.2 9a4.4 4.4 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"/></svg><b>Speaker test</b><span>Check left and right, low and high tones, and Bluetooth sound delay.</span><i>Start test</i></a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps from ByteAcre</h2><div class="others"><a href="../apps/reconnect.html"><img src="../images/reconnect.png" alt="" width="44" height="44">Reconnect</a><a href="../apps/speed-meter.html"><img src="../images/speed-meter.png" alt="" width="44" height="44">Internet Speed Meter</a><a href="../apps/system-meter.html"><img src="../images/system-meter.png" alt="" width="44" height="44">System Meter</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Free browser tools, and apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>

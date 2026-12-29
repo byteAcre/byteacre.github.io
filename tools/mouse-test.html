@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse Test: buttons, double-click, scroll wheel and click speed</title>
+<meta name="description" content="Check every mouse button and the wheel, find a button that double-clicks by itself, and measure your clicks per second. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/mouse-test.html">
+<meta property="og:title" content="Mouse Test: buttons, double-click, scroll wheel and click speed">
+<meta property="og:description" content="Check every mouse button and the wheel, find a button that double-clicks by itself, and measure your clicks per second. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/mouse-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Mouse test", "url": "https://byteacre.tech/tools/mouse-test.html", "description": "Check every mouse button and the wheel, find a button that double-clicks by itself, and measure your clicks per second.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Mouse test</div>
+<div class="wrap"><div class="thead"><h1>Mouse test</h1><p class="lead">Check every mouse button and the wheel, find a button that double-clicks by itself, and measure your clicks per second.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<p class="say" id="say" role="status">Click every button and turn the wheel inside the box below.</p>
+<div class="marea" id="area">
+<div class="mbtns" id="btns"></div>
+<p>Click, double-click and scroll here</p>
+</div>
+<dl class="nums"><div><dt>Accidental double-clicks</dt><dd id="bad">0</dd></div><div><dt>Fastest second click</dt><dd id="gap">–</dd></div><div><dt>Wheel up / down</dt><dd id="wheel">0 / 0</dd></div><div><dt>Movement reports per second</dt><dd id="rate">–</dd></div></dl>
+<div class="tbar rec"><button class="btn" type="button" id="reset">Start over</button></div>
+<h2 class="th">Click speed</h2>
+<div class="cps" id="cps" role="button" tabindex="0"><b id="cbig">Click here to start</b><span id="csmall">Click as fast as you can for 5 seconds.</span></div>
+<p class="small" id="best">Your best result shows here.</p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},area=$('area'),N=['Left','Wheel button','Right','Back','Forward'],cnt,last,bad,gap,up,down,maxRate,moves=0,FAULT=80;
+N.forEach(function(n){var s=document.createElement('span');s.innerHTML=n+'<b>0</b>';$('btns').appendChild(s)});var el=$('btns').children;
+function msg(t,c){$('say').textContent=t;$('say').className='say '+(c||'')}
+function reset(){cnt=[0,0,0,0,0];last=[-1e9,-1e9,-1e9,-1e9,-1e9];bad=up=down=maxRate=0;gap=Infinity;
+  for(var i=0;i<5;i++){el[i].className='';el[i].lastChild.textContent='0'}
+  $('bad').textContent='0';$('gap').textContent='–';$('wheel').textContent='0 / 0';$('rate').textContent='–';msg('Click every button and turn the wheel inside the box below.')}
+area.addEventListener('mousedown',function(e){var b=e.button;e.preventDefault();if(b>4)return;var d=e.timeStamp-last[b];last[b]=e.timeStamp;cnt[b]++;
+  el[b].className='dn';el[b].lastChild.textContent=cnt[b];
+  if(d<1000&&d<gap){gap=d;$('gap').textContent=Math.round(d)+' ms'}
+  if(d<FAULT){bad++;$('bad').textContent=bad}
+  if(bad)msg('One click arrived as two, '+bad+(bad===1?' time':' times')+', less than '+FAULT+' ms apart. If you clicked only once, the switch in that button is wearing out.','bad');
+  else if(cnt[0]>=10&&cnt[2])msg('The left and right buttons work, and no accidental double-clicks so far.','good')});
+window.addEventListener('mouseup',function(e){if(e.button<5&&el[e.button].className==='dn')el[e.button].className='ok';if(e.button>2&&area.contains(e.target))e.preventDefault()});
+area.addEventListener('contextmenu',function(e){e.preventDefault()});area.addEventListener('auxclick',function(e){e.preventDefault()});
+area.addEventListener('wheel',function(e){if(e.ctrlKey||!e.deltaY)return;e.preventDefault();e.deltaY<0?up++:down++;$('wheel').textContent=up+' / '+down},{passive:false});
+area.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;moves+=e.getCoalescedEvents?e.getCoalescedEvents().length||1:1});
+setInterval(function(){if(moves>maxRate){maxRate=moves;$('rate').textContent='up to '+maxRate}moves=0},1000);
+$('reset').onclick=reset;reset();
+var c=$('cps'),run=false,rest=false,n,t0,best=0,tm;
+function hit(){if(rest)return;if(!run){run=true;n=0;t0=performance.now();tm=setInterval(tick,50)}n++;tick()}
+function tick(){if(!run)return;var s=(performance.now()-t0)/1000;if(s>=5){clearInterval(tm);run=false;rest=true;var r=n/5;best=Math.max(best,r);
+    $('cbig').textContent=r.toFixed(1)+' clicks per second';$('csmall').textContent=n+' clicks in 5 seconds.';$('best').textContent='Your best: '+best.toFixed(1)+' clicks per second.';
+    setTimeout(function(){rest=false;$('csmall').textContent=n+' clicks in 5 seconds. Click to try again.'},1200);return}
+  $('cbig').textContent=n+(n===1?' click':' clicks');$('csmall').textContent=(5-s).toFixed(1)+' seconds left'}
+c.addEventListener('pointerdown',function(e){if(e.button===0)hit()});
+c.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)hit()}});
+})();
+</script>
+
+<div class="getapp"><img src="../images/key-cast.png" alt="" width="64" height="64"><div class="t"><h2>Showing something on screen?</h2><p>Key Cast shows the shortcuts you press as clean key caps, for tutorials, recordings and streams.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9NG6CG6V17BK" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/key-cast.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>How do I find a faulty double-click?</h3><p>Click slowly, one click at a time, about 20 times. If the page counts accidental double-clicks, the button sends two clicks for one press. The switch inside is wearing out.</p><h3>Why 80 milliseconds?</h3><p>Very few people can click twice that quickly on purpose, so two clicks closer together than that usually come from the switch. If you double-clicked very fast yourself, ignore it.</p><h3>The wheel jumps or goes the wrong way</h3><p>Scroll ten notches up. The other number should stay at 0. If it doesn't, dust in the wheel is a common cause: blow it out with the mouse unplugged. Touchpads and smooth wheels send many small steps, so their numbers are higher.</p><h3>What are movement reports per second?</h3><p>How often the mouse sends its position while you move it quickly. Office mice usually send about 125 a second, gaming mice up to 1,000 or more. A browser can miss some, so treat it as a rough number.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><b>Mic test</b><span>See your voice on a level meter, then record and play it back.</span><i>Start test</i></a><a href="keyboard-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><b>Keyboard test</b><span>Press keys and see which ones work, including several at once.</span><i>Start test</i></a><a href="webcam-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/></svg><b>Webcam test</b><span>See your camera picture, its resolution and frames per second.</span><i>Start test</i></a><a href="dead-pixel-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="13" y="8" width="2.6" height="2.6" fill="currentColor"/></svg><b>Dead pixel test</b><span>Fill the screen with plain colors to find dead pixels and burn-in.</span><i>Start test</i></a><a href="white-screen.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M8 21h8M12 17v4"/></svg><b>White screen</b><span>Fill the screen with white, black or any color, and keep it on.</span><i>Open</i></a><a href="refresh-rate-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/><path d="M12 8v4l2.6 1.8"/></svg><b>Refresh rate test</b><span>See how many Hz your screen really runs at, and compare the motion.</span><i>Start test</i></a><a href="speaker-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.2 9a4.4 4.4 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"/></svg><b>Speaker test</b><span>Check left and right, low and high tones, and Bluetooth sound delay.</span><i>Start test</i></a><a href="controller-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.4 2.4 0 0 1-4.2 2L16 15.5H8l-2.1 2.1a2.4 2.4 0 0 1-4.2-2L2.6 11a5 5 0 0 1 4.9-4z"/><path d="M8 9.7v3M6.5 11.2h3M15 11.2h.01M17.5 11.2h.01"/></svg><b>Controller test</b><span>Check every button, both sticks for drift, and vibration.</span><i>Start test</i></a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="../apps/step-recorder.html"><img src="../images/step-recorder.png" alt="" width="44" height="44">Step Recorder</a><a href="../apps/keyboard-lock.html"><img src="../images/keyboard-lock.png" alt="" width="44" height="44">Keyboard Lock</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Free browser tools, and apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>

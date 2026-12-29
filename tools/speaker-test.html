@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker Test: left, right and Bluetooth sound delay, free</title>
+<meta name="description" content="Check that your speakers or headphones play on the correct side, find rattles, and see how late Bluetooth sound arrives. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/speaker-test.html">
+<meta property="og:title" content="Speaker Test: left, right and Bluetooth sound delay, free">
+<meta property="og:description" content="Check that your speakers or headphones play on the correct side, find rattles, and see how late Bluetooth sound arrives. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/speaker-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Speaker test", "url": "https://byteacre.tech/tools/speaker-test.html", "description": "Check that your speakers or headphones play on the correct side, find rattles, and see how late Bluetooth sound arrives.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Speaker test</div>
+<div class="wrap"><div class="thead"><h1>Speaker test</h1><p class="lead">Check that your speakers or headphones play on the correct side, find rattles, and see how late Bluetooth sound arrives.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<div class="lr"><button type="button" id="L"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>Left</button><button type="button" id="B">Both</button><button type="button" id="R">Right<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+<p class="say" id="say" role="status">Turn your volume down first, then click Left. You should hear three beeps on the left only.</p>
+<div class="tbar"><label>Volume of this page <input type="range" id="vol" min="0" max="100" value="30"></label><button class="btn" type="button" id="stop" disabled>Stop sound</button></div>
+<h2 class="th">Low and high tones</h2>
+<div class="tbar"><button class="btn" type="button" id="sweep">Play from 20 Hz to 20,000 Hz</button><button class="btn" type="button" id="tone">Play one tone</button><label><input type="range" id="fr" min="0" max="1000" value="566" aria-label="Tone"> <span id="frv">1,000 Hz</span></label></div>
+<p class="small">Small laptop speakers often play nothing below about 150 Hz, and most adults can’t hear the highest tones. That is normal.</p>
+<h2 class="th">Sound delay (Bluetooth)</h2>
+<div class="tbar"><button class="btn" type="button" id="dgo">Start delay test</button><label>Delay <input type="range" id="ms" min="0" max="600" step="5" value="0" disabled> <b id="msv">0 ms</b></label></div>
+<canvas id="cv" width="1200" height="150" aria-label="A ball that reaches a line once a second"></canvas>
+<p class="small" id="dsay">A ball reaches the line once a second, with a click. Move the slider until you hear the click exactly when the ball touches the line. The slider then shows your sound delay.</p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},ctx,out,live=[],mode='',tm,raf,next,base,g=$('cv').getContext('2d'),P=1;
+function msg(t,c){$('say').textContent=t;$('say').className='say '+(c||'')}
+function gain(){return Math.pow($('vol').value/100,2)}
+function ready(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A){msg('This browser can’t play test sounds.','bad');return false}ctx=new A();out=ctx.createGain();out.gain.value=gain();out.connect(ctx.destination)}ctx.resume();return true}
+function osc(f,at,len,pan,vol){var o=ctx.createOscillator(),v=ctx.createGain(),m=ctx.createChannelMerger(2);o.frequency.value=f;o.start(at);v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(vol||.8,at+.01);
+  if(len){v.gain.setValueAtTime(vol||.8,at+len-.02);v.gain.linearRampToValueAtTime(0,at+len);o.stop(at+len+.05)}
+  o.connect(v);if(pan!=='R')v.connect(m,0,0);if(pan!=='L')v.connect(m,0,1);m.connect(out);var x={o:o,v:v,m:m};live.push(x);o.onended=function(){m.disconnect();live=live.filter(function(y){return y!==x})};return o}
+function quiet(){clearTimeout(tm);cancelAnimationFrame(raf);live.forEach(function(x){try{x.v.gain.cancelScheduledValues(0);x.v.gain.setTargetAtTime(0,ctx.currentTime,.01);x.o.stop(ctx.currentTime+.08)}catch(e){}});live=[];
+  mode='';['L','B','R'].forEach(function(i){$(i).className=''});$('stop').disabled=true;$('dgo').textContent='Start delay test';$('ms').disabled=true;$('tone').textContent='Play one tone';g.clearRect(0,0,1200,150)}
+function begin(m){quiet();if(!ready())return false;mode=m;$('stop').disabled=false;return true}
+function side(s,text){$(s).onclick=function(){if(!begin(s))return;$(s).className='on';var t=ctx.currentTime+.05;for(var i=0;i<3;i++)osc(s==='R'?660:520,t+i*.45,.3,s);msg(text);tm=setTimeout(quiet,1700)}}
+side('L','Playing on the left only. Heard it on the right? Your headphones or cables are swapped. On both sides? Mono audio is on.');
+side('R','Playing on the right only. Heard it on the left? Your headphones or cables are swapped. On both sides? Mono audio is on.');
+side('B','Playing on both sides. It should sound equally loud left and right.');
+function hz(){return 20*Math.pow(1000,$('fr').value/1000)}function fmt(f){return Math.round(f>=1000?Math.round(f/10)*10:f).toLocaleString('en-US')+' Hz'}
+$('fr').oninput=function(){$('frv').textContent=fmt(hz());if(mode==='tone'&&live[0])live[0].o.frequency.setTargetAtTime(hz(),ctx.currentTime,.02)};
+$('tone').onclick=function(){if(mode==='tone'){quiet();msg('Stopped.');return}if(!begin('tone'))return;osc(hz(),ctx.currentTime+.02,0,'B',.6);$('tone').textContent='Stop the tone';msg('Playing one tone. Move the slider to change it.')};
+$('sweep').onclick=function(){if(!begin('sweep'))return;var T=20,t=ctx.currentTime+.05,o=osc(20,t,T,'B',.6);o.frequency.setValueAtTime(20,t);o.frequency.exponentialRampToValueAtTime(20000,t+T);
+  (function show(){if(mode!=='sweep')return;var k=(ctx.currentTime-t)/T;if(k>=1){quiet();msg('Done. A rattle or buzz at one tone points to a loose or damaged speaker.');return}msg('Now playing: '+fmt(20*Math.pow(1000,Math.max(0,k))));tm=setTimeout(show,150)})()};
+$('vol').oninput=function(){if(out)out.gain.setTargetAtTime(gain(),ctx.currentTime,.02)};
+$('stop').onclick=function(){quiet();msg('Stopped.')};
+$('dgo').onclick=function(){if(mode==='delay'){quiet();return}if(!begin('delay'))return;$('dgo').textContent='Stop delay test';$('ms').disabled=false;next=Math.ceil(ctx.currentTime+.3);base=Infinity;msg('Delay test: move the slider under “Sound delay” until ball and click match.');ball()};
+$('ms').oninput=function(){var v=+$('ms').value;$('msv').textContent=v+' ms';$('dsay').textContent=v<60?'Up to about 60 ms: hardly noticeable. Normal for a cable.':v<150?'About '+v+' ms: fine for video, noticeable in games.':'About '+v+' ms: common for Bluetooth. Video players often correct it by themselves; games don’t.'};
+function ball(){raf=requestAnimationFrame(ball);var p=performance.now()/1000;base=Math.min(base,p-ctx.currentTime);var now=p-base;
+  while(next<now+.4){if(next>ctx.currentTime)osc(1500,next,.045,'B',.9);next+=P}
+  var k=now-$('ms').value/1000,ph=k-Math.round(k),x=600+ph*1100;g.clearRect(0,0,1200,150);g.fillStyle='#2b3352';g.fillRect(0,74,1200,2);g.fillStyle=Math.abs(ph)<.05?'#fff':'#5c6eff';g.fillRect(597,20,6,110);
+  g.beginPath();g.arc(x,75,20,0,7);g.fillStyle='#5ee7df';g.fill()}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&mode)quiet()});window.addEventListener('pagehide',function(){if(mode)quiet()});
+})();
+</script>
+
+<div class="getapp"><img src="../images/volume-cap.png" alt="" width="64" height="64"><div class="t"><h2>Sound suddenly too loud?</h2><p>Volume Cap keeps the Windows volume below the limit you choose.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9PKXBKDD9G18" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/volume-cap.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>I hear both sides at once</h3><p>Windows may be mixing the two sides: <b>Settings &gt; Accessibility &gt; Audio</b>, then turn off <b>Mono audio</b>. Many small Bluetooth speakers play both sides from one box, so they can't separate them.</p><h3>I hear nothing</h3><ul><li>Windows: <b>Settings &gt; System &gt; Sound &gt; Output</b>. Choose the right speakers or headphones.</li><li>Check that this browser isn't muted in the Windows volume mixer, and that the browser tab isn't muted.</li><li>Raise the volume on this page and on the headphones.</li></ul><h3>How exact is the delay test?</h3><p>It uses your eyes and ears, so repeat it a few times. The result also includes the small delay of your screen. It is good enough to tell a cable from slow Bluetooth.</p><h3>Can I make Bluetooth faster?</h3><p>Partly. Look for a game or low-latency mode in the headphone's app, move closer to the PC, and close other Bluetooth devices. For games, a cable or a USB radio receiver is fastest.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><b>Mic test</b><span>See your voice on a level meter, then record and play it back.</span><i>Start test</i></a><a href="keyboard-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><b>Keyboard test</b><span>Press keys and see which ones work, including several at once.</span><i>Start test</i></a><a href="webcam-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/></svg><b>Webcam test</b><span>See your camera picture, its resolution and frames per second.</span><i>Start test</i></a><a href="dead-pixel-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="13" y="8" width="2.6" height="2.6" fill="currentColor"/></svg><b>Dead pixel test</b><span>Fill the screen with plain colors to find dead pixels and burn-in.</span><i>Start test</i></a><a href="mouse-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v4"/></svg><b>Mouse test</b><span>Check every button, the wheel, faulty double-clicks and your click speed.</span><i>Start test</i></a><a href="white-screen.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M8 21h8M12 17v4"/></svg><b>White screen</b><span>Fill the screen with white, black or any color, and keep it on.</span><i>Open</i></a><a href="refresh-rate-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/><path d="M12 8v4l2.6 1.8"/></svg><b>Refresh rate test</b><span>See how many Hz your screen really runs at, and compare the motion.</span><i>Start test</i></a><a href="controller-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.4 2.4 0 0 1-4.2 2L16 15.5H8l-2.1 2.1a2.4 2.4 0 0 1-4.2-2L2.6 11a5 5 0 0 1 4.9-4z"/><path d="M8 9.7v3M6.5 11.2h3M15 11.2h.01M17.5 11.2h.01"/></svg><b>Controller test</b><span>Check every button, both sticks for drift, and vibration.</span><i>Start test</i></a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="../apps/reconnect.html"><img src="../images/reconnect.png" alt="" width="44" height="44">Reconnect</a><a href="../apps/mic-mute.html"><img src="../images/mic-mute.png" alt="" width="44" height="44">Mic Mute</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Free browser tools, and apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>

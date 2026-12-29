@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refresh Rate Test: check your monitor&#x27;s Hz online, free</title>
+<meta name="description" content="See how many times a second your screen really shows a new picture, whether pictures are skipped, and how motion looks at lower rates. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/refresh-rate-test.html">
+<meta property="og:title" content="Refresh Rate Test: check your monitor&#x27;s Hz online, free">
+<meta property="og:description" content="See how many times a second your screen really shows a new picture, whether pictures are skipped, and how motion looks at lower rates. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/refresh-rate-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Refresh rate test", "url": "https://byteacre.tech/tools/refresh-rate-test.html", "description": "See how many times a second your screen really shows a new picture, whether pictures are skipped, and how motion looks at lower rates.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Refresh rate test</div>
+<div class="wrap"><div class="thead"><h1>Refresh rate test</h1><p class="lead">See how many times a second your screen really shows a new picture, whether pictures are skipped, and how motion looks at lower rates.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<div class="tbar"><button class="btn p" type="button" id="go">Start test</button>
+<label>Speed <select id="speed"><option value="480">Slow</option><option value="960" selected>Normal</option><option value="1920">Fast</option></select></label></div>
+<div class="bigv"><b id="hz">–</b><span>Hz</span></div>
+<p class="say" id="say" role="status">Press Start and leave the mouse still for a few seconds.</p>
+<canvas id="cv" width="1200" height="270" aria-label="Three boxes moving at full, half and a quarter of your refresh rate"></canvas>
+<dl class="nums"><div><dt>Time per picture</dt><dd id="ms">–</dd></div><div><dt>Pictures counted</dt><dd id="tot">–</dd></div><div><dt>Skipped pictures</dt><dd id="drop">–</dd></div><div><dt>Resolution</dt><dd id="res">–</dd></div></dl>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},go=$('go'),cv=$('cv'),g=cv.getContext('2d'),raf=0,on=false,prev,d,tot,drop,skip,n,pos,t0,shown,hz;
+var COMMON=[24,30,48,50,60,72,75,85,90,100,120,144,160,165,170,175,180,200,240,280,300,360,390,480,500,540];
+function msg(t,c){if($('say').textContent!==t){$('say').textContent=t;$('say').className='say '+(c||'')}}
+function res(){var r=window.devicePixelRatio||1;$('res').textContent=Math.round(screen.width*r)+' × '+Math.round(screen.height*r)}
+function clear(){d=[];tot=drop=n=0;skip=15;prev=0;shown=0;hz=0;t0=performance.now()}
+function median(a){var b=a.slice().sort(function(x,y){return x-y}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function rate(){var m=median(d),s=0,c=0;d.forEach(function(x){if(Math.abs(x-m)<m*.3){s+=x;c++}});return 1000/(s/c)}
+function frame(t){raf=requestAnimationFrame(frame);var dt=prev?t-prev:0;prev=t;n++;draw(t);
+  if(skip>0){skip--;return}if(dt<=0)return;
+  if(hz&&dt>1.5*1000/hz)drop+=Math.max(1,Math.round(dt*hz/1000)-1);
+  d.push(dt);if(d.length>600)d.shift();tot++;
+  if(t-shown>400&&d.length>20){shown=t;hz=rate();var near=COMMON.filter(function(x){return Math.abs(x-hz)/x<.015})[0];
+    $('hz').textContent=near||Math.round(hz);$('ms').textContent=(1000/hz).toFixed(2)+' ms';$('tot').textContent=tot;$('drop').textContent=drop;
+    if(performance.now()-t0>3000){if(drop>tot*.02)msg('Measured '+hz.toFixed(1)+' Hz, but pictures were skipped. Close other tabs and heavy programs, then try again.','bad');
+      else msg('Your browser shows '+hz.toFixed(1)+' pictures per second on this screen'+(hz<35?'. That is low: the browser or laptop is probably saving power. Connect the charger and try again.':hz<65&&hz>55?'. If your monitor can do more, see “My monitor should be faster” below.':'.'),'good')}
+    else msg('Measuring…')}}
+function draw(t){var W=cv.width,sp=+$('speed').value,x=(t/1000*sp)%(W+120)-120;pos=pos||[x,x,x];pos[0]=x;if(n%2===0)pos[1]=x;if(n%4===0)pos[2]=x;
+  g.clearRect(0,0,W,cv.height);g.font='600 22px system-ui,sans-serif';
+  var h=hz||0,L=['Full rate','Half','Quarter'];
+  for(var i=0;i<3;i++){var y=i*90;g.fillStyle=i%2?'#0d1120':'#0a0d16';g.fillRect(0,y,W,90);g.fillStyle='#8892aa';g.fillText(L[i]+(h?': '+Math.round(h/[1,2,4][i])+' per second':''),16,y+28);
+    g.fillStyle=['#5ee7df','#8fa8ff','#ffb454'][i];g.fillRect(pos[i],y+38,110,40);g.fillStyle='#05070c';g.fillText('Read me',pos[i]+13,y+65)}}
+function stop(){on=false;cancelAnimationFrame(raf);go.textContent='Start again'}
+go.onclick=function(){if(on){stop();return}on=true;go.textContent='Stop';pos=null;clear();res();msg('Measuring…');raf=requestAnimationFrame(frame)};
+document.addEventListener('visibilitychange',function(){if(on&&!document.hidden)clear()});window.addEventListener('resize',function(){if(on){clear();res()}});res();
+})();
+</script>
+
+<div class="getapp"><img src="../images/system-meter.png" alt="" width="64" height="64"><div class="t"><h2>See what slows your PC down</h2><p>System Meter shows your PC&#x27;s processor, memory and more, live on the Windows taskbar.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9N7SM03D4NWT" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/system-meter.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>My monitor should be faster</h3><ul><li>Windows: <b>Settings &gt; System &gt; Display &gt; Advanced display</b>. Choose the highest refresh rate. Many new monitors start at 60 Hz.</li><li>Use the cable that came with the monitor. Some older HDMI cables and ports can't carry high rates.</li><li>On a laptop, connect the charger and switch off energy saver.</li><li>With two screens, move this window to the one you want to test, then start again.</li></ul><h3>Why are pictures skipped?</h3><p>The PC was too busy to draw in time. Close other tabs and heavy programs. A few skipped pictures are normal.</p><h3>What do the three boxes show?</h3><p>The same movement at full, half and a quarter of your refresh rate. Follow the text with your eyes: the more pictures per second, the easier it is to read.</p><h3>Is the number exact?</h3><p>It is what your browser shows, which normally equals the monitor's setting. A browser in power-saving mode can show less than the monitor can do.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><b>Mic test</b><span>See your voice on a level meter, then record and play it back.</span><i>Start test</i></a><a href="keyboard-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg><b>Keyboard test</b><span>Press keys and see which ones work, including several at once.</span><i>Start test</i></a><a href="webcam-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/></svg><b>Webcam test</b><span>See your camera picture, its resolution and frames per second.</span><i>Start test</i></a><a href="dead-pixel-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/><rect x="13" y="8" width="2.6" height="2.6" fill="currentColor"/></svg><b>Dead pixel test</b><span>Fill the screen with plain colors to find dead pixels and burn-in.</span><i>Start test</i></a><a href="mouse-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v4"/></svg><b>Mouse test</b><span>Check every button, the wheel, faulty double-clicks and your click speed.</span><i>Start test</i></a><a href="white-screen.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5" fill="currentColor" fill-opacity=".25"/><path d="M8 21h8M12 17v4"/></svg><b>White screen</b><span>Fill the screen with white, black or any color, and keep it on.</span><i>Open</i></a><a href="speaker-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.2 9a4.4 4.4 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"/></svg><b>Speaker test</b><span>Check left and right, low and high tones, and Bluetooth sound delay.</span><i>Start test</i></a><a href="controller-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.4 2.4 0 0 1-4.2 2L16 15.5H8l-2.1 2.1a2.4 2.4 0 0 1-4.2-2L2.6 11a5 5 0 0 1 4.9-4z"/><path d="M8 9.7v3M6.5 11.2h3M15 11.2h.01M17.5 11.2h.01"/></svg><b>Controller test</b><span>Check every button, both sticks for drift, and vibration.</span><i>Start test</i></a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="../apps/oled-care.html"><img src="../images/oled-care.png" alt="" width="44" height="44">OLED Care</a><a href="../apps/speed-meter.html"><img src="../images/speed-meter.png" alt="" width="44" height="44">Internet Speed Meter</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Free browser tools, and apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../tools/">Free tools</a><a href="../#apps">Windows apps</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>
