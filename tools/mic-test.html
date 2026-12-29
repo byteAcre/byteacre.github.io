@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic Test: check your microphone online, free</title>
+<meta name="description" content="Check in a few seconds whether your microphone works, how loud it is, and how you sound to others. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/mic-test.html">
+<meta property="og:title" content="Mic Test: check your microphone online, free">
+<meta property="og:description" content="Check in a few seconds whether your microphone works, how loud it is, and how you sound to others. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/mic-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Mic test", "url": "https://byteacre.tech/tools/mic-test.html", "description": "Check in a few seconds whether your microphone works, how loud it is, and how you sound to others.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../#apps">Apps</a><a href="../tools/">Free tools</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Mic test</div>
+<div class="wrap"><div class="thead"><h1>Mic test</h1><p class="lead">Check in a few seconds whether your microphone works, how loud it is, and how you sound to others.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<div class="tbar"><button class="btn p" type="button" id="go">Start mic test</button>
+<label id="devl" hidden>Microphone <select id="dev"></select></label></div>
+<p class="say" id="say" role="status">Press Start and allow the microphone when your browser asks.</p>
+<div class="meter" role="meter" aria-label="Microphone level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60" id="meter"><i id="lvl"></i><b id="peak"></b></div>
+<div class="scale" aria-hidden="true"><span>Quiet</span><span>Good for speaking</span><span>Too loud</span></div>
+<canvas id="wave" width="1200" height="220" aria-hidden="true"></canvas>
+<dl class="nums"><div><dt>Level now</dt><dd id="now">–</dd></div><div><dt>Loudest</dt><dd id="max">–</dd></div><div><dt>Sample rate</dt><dd id="rate">–</dd></div><div><dt>Channels</dt><dd id="chan">–</dd></div></dl>
+<div class="tbar rec"><button class="btn" type="button" id="rec" disabled>Record 10 seconds</button><audio id="play" controls hidden></audio></div>
+<p class="small" id="recsay">Record yourself and play it back to hear what others hear.</p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},go=$('go'),say=$('say'),dev=$('dev'),rec=$('rec'),play=$('play'),cv=$('wave'),g=cv.getContext('2d');
+var stream,ctx,an,buf,raf,max,started,heard,zero,recorder,timer,url,turn=0;
+function msg(t,c){say.textContent=t;say.className='say '+(c||'')}
+function problem(e){
+  if(e.name==='NotAllowedError'||e.name==='SecurityError')return 'The microphone is blocked. Click the icon left of the web address, allow the microphone, then try again. On Windows also check Settings > Privacy & security > Microphone.';
+  if(e.name==='NotFoundError'||e.name==='OverconstrainedError')return 'No microphone found. Plug one in, or check Settings > System > Sound > Input.';
+  if(e.name==='NotReadableError'||e.name==='AbortError')return 'The microphone is there, but it could not be opened. Close other apps that use it, then try again.';
+  return 'The microphone could not be started ('+(e.name||'unknown problem')+').'}
+function stop(){turn++;cancelAnimationFrame(raf);if(recorder&&recorder.state!=='inactive')recorder.stop();
+  if(stream)stream.getTracks().forEach(function(t){t.onended=null;t.stop()});if(ctx)ctx.close();stream=ctx=null;
+  go.textContent='Start mic test';rec.disabled=true;$('lvl').style.width='0';$('peak').style.left='0';$('meter').setAttribute('aria-valuenow',-60);$('now').textContent='–';g.clearRect(0,0,cv.width,cv.height)}
+function pct(d){return Math.max(0,Math.min(100,(d+60)/60*100))}
+function start(id){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('This browser can’t use the microphone on this page. Try a current Edge, Chrome, Firefox or Safari.','bad');return}
+  stop();var mine=turn;go.disabled=true;msg('Waiting for your permission…');
+  var a={echoCancellation:false,noiseSuppression:false,autoGainControl:false};if(id)a.deviceId={exact:id};
+  navigator.mediaDevices.getUserMedia({audio:a}).then(function(s){
+    if(mine!==turn){s.getTracks().forEach(function(t){t.stop()});return}
+    stream=s;var t=s.getAudioTracks()[0];ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+    an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(s).connect(an);buf=new Float32Array(an.fftSize);
+    max=-Infinity;started=performance.now();heard=false;zero=true;var set=t.getSettings?t.getSettings():{};
+    $('rate').textContent=(set.sampleRate||ctx.sampleRate)/1000+' kHz';$('chan').textContent=set.channelCount===2?'2 (stereo)':set.channelCount===1?'1 (mono)':'–';
+    t.onended=function(){stop();msg('The microphone was unplugged or switched off.','bad')};
+    go.textContent='Stop';go.disabled=false;rec.disabled=!window.MediaRecorder;msg('Listening. Say something…');list(set.deviceId);draw()
+  }).catch(function(e){if(mine!==turn)return;stop();go.disabled=false;msg(problem(e),'bad')})}
+function list(cur){navigator.mediaDevices.enumerateDevices().then(function(d){
+  d=d.filter(function(x){return x.kind==='audioinput'});dev.textContent='';
+  d.forEach(function(x,i){var o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||'Microphone '+(i+1);o.selected=x.deviceId===cur;dev.appendChild(o)});$('devl').hidden=d.length<2}).catch(function(){})}
+function draw(){raf=requestAnimationFrame(draw);an.getFloatTimeDomainData(buf);var sum=0,pk=0,i;
+  for(i=0;i<buf.length;i++){var v=Math.abs(buf[i]);sum+=v*v;if(v>pk)pk=v}
+  if(pk>0)zero=false;var db=20*Math.log10(Math.sqrt(sum/buf.length)||1e-5),pd=20*Math.log10(pk||1e-5);if(pd>max)max=pd;
+  $('lvl').style.width=pct(db)+'%';$('peak').style.left=pct(pd)+'%';$('lvl').className=pd>-1?'hot':'';$('meter').setAttribute('aria-valuenow',Math.round(Math.max(-60,db)));
+  $('now').textContent=db<-90?'silent':Math.round(db)+' dB';$('max').textContent=max<-90?'silent':Math.round(max)+' dB';
+  g.clearRect(0,0,cv.width,cv.height);g.strokeStyle='#5ee7df';g.lineWidth=3;g.beginPath();
+  for(i=0;i<buf.length;i+=2){var x=i/buf.length*cv.width,y=cv.height/2-buf[i]*cv.height*.9;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  var secs=(performance.now()-started)/1000;
+  if(max>-1)tell('Very loud: the sound is distorted. Move back a little or lower the input volume.','bad');
+  else if(max>-34)tell('Your microphone works. We hear you.','good');
+  else if(secs>5&&zero)tell('The microphone sends complete silence. It is probably muted: check a mute button on the headset or keyboard, and Settings > System > Sound > Input.','bad');
+  else if(secs>5&&max>-50)tell('We hear something, but it is quiet. Speak up, move closer, or raise the input volume.','');
+  else if(secs>5)tell('Hardly any sound yet. Speak closer to the microphone, or choose another one if there is a list above.','')}
+function tell(t,c){if(say.textContent!==t)msg(t,c)}
+go.onclick=function(){if(stream){stop();msg('Stopped. The microphone is off.')}else start()};
+dev.onchange=function(){start(dev.value)};
+rec.onclick=function(){if(recorder&&recorder.state==='recording'){recorder.stop();return}
+  var parts=[],left=10;try{recorder=new MediaRecorder(stream)}catch(e){$('recsay').textContent='This browser can’t record here.';return}
+  recorder.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
+  recorder.onstop=function(){clearInterval(timer);rec.textContent='Record again';if(!parts.length)return;if(url)URL.revokeObjectURL(url);
+    url=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType}));play.src=url;play.hidden=false;$('recsay').textContent='Press play to hear yourself. The recording stays in this tab and is gone when you close it.'};
+  recorder.start();rec.textContent='Stop recording ('+left+')';timer=setInterval(function(){left--;if(left<=0)recorder.stop();else rec.textContent='Stop recording ('+left+')'},1000)};
+window.addEventListener('pagehide',stop);
+})();
+</script>
+
+<div class="getapp"><img src="../images/mic-mute.png" alt="" width="64" height="64"><div class="t"><h2>Never wonder whether you&#x27;re muted</h2><p>Mic Mute mutes every microphone in every Windows app with one shortcut, and shows it on screen.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9PDG207LVQ56" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/mic-mute.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>Is my voice sent anywhere?</h3><p>No. The sound is measured and recorded inside this browser tab. Nothing is uploaded, and the recording is gone when you close the tab.</p><h3>My microphone doesn&#x27;t work. What can I check?</h3><ul><li>Is there a mute button or switch on the headset, or a microphone key on the keyboard?</li><li>Windows: <b>Settings &gt; System &gt; Sound &gt; Input</b>. Choose the right microphone and raise its volume.</li><li>Windows: <b>Settings &gt; Privacy &amp; security &gt; Microphone</b>. Turn on access for apps and desktop apps.</li><li>Click the icon left of the web address and allow the microphone for this page.</li></ul><h3>It works here, but not in Teams, Zoom or Discord</h3><p>Then the microphone itself is fine. Open the audio settings of that app and choose the same microphone there. Also check that you aren't muted in the app.</p><h3>How loud should I be?</h3><p>When you speak normally, the loudest value should be somewhere between about -20 and -6 dB. Close to 0 dB the sound distorts; below about -40 dB others will hardly hear you.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="keyboard-test.html"><b>Keyboard test</b>Press keys and see which ones work, including several at once.</a><a href="webcam-test.html"><b>Webcam test</b>See your camera picture, its resolution and frames per second.</a><a href="dead-pixel-test.html"><b>Dead pixel test</b>Fill the screen with plain colors to find dead pixels and burn-in.</a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="https://apps.microsoft.com/detail/9NVT0401W3H2" rel="noopener"><img src="../images/speakkey.png" alt="" width="44" height="44">SpeakKey</a><a href="../apps/volume-cap.html"><img src="../images/volume-cap.png" alt="" width="44" height="44">Volume Cap</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Optimized apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../#apps">Apps</a><a href="../tools/">Free tools</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>

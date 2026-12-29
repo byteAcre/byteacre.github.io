@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="8QVVEAuXR3b2v1I5eqjdsJw9y72k87wtvU8WWJqe2cA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam Test: check your camera online, free</title>
+<meta name="description" content="Check that your camera works before the call: the picture, the real resolution, frames per second and the light. Free, nothing to install, nothing uploaded.">
+<link rel="canonical" href="https://byteacre.tech/tools/webcam-test.html">
+<meta property="og:title" content="Webcam Test: check your camera online, free">
+<meta property="og:description" content="Check that your camera works before the call: the picture, the real resolution, frames per second and the light. Free, nothing to install, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://byteacre.tech/tools/webcam-test.html">
+<link rel="icon" href="../images/byteacre-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Webcam test", "url": "https://byteacre.tech/tools/webcam-test.html", "description": "Check that your camera works before the call: the picture, the real resolution, frames per second and the light.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "ByteAcre", "url": "https://byteacre.tech/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="30" height="30"> ByteAcre</a>
+<nav aria-label="Main"><a href="../#apps">Apps</a><a href="../tools/">Free tools</a><a href="../#why">Why ByteAcre</a><a href="../#contact">Contact</a>
+<a class="navbtn" href="https://apps.microsoft.com/search?query=ByteAcre" rel="noopener">Microsoft Store</a></nav></div></header>
+<main>
+<div class="wrap crumb"><a href="../">Home</a> / <a href="./">Free tools</a> / Webcam test</div>
+<div class="wrap"><div class="thead"><h1>Webcam test</h1><p class="lead">Check that your camera works before the call: the picture, the real resolution, frames per second and the light.</p></div>
+<noscript><p class="say bad">This test needs JavaScript. Please turn it on for this page.</p></noscript>
+<div class="tool" id="tool">
+<div class="tbar"><button class="btn p" type="button" id="go">Start webcam test</button>
+<label id="devl" hidden>Camera <select id="dev"></select></label></div>
+<p class="say" id="say" role="status">Press Start and allow the camera when your browser asks. Only you see the picture.</p>
+<div class="view"><video id="vid" playsinline muted></video><span id="ph">Your camera picture appears here</span></div>
+<dl class="nums"><div><dt>Resolution</dt><dd id="res">–</dd></div><div><dt>Megapixels</dt><dd id="mp">–</dd></div><div><dt>Frames per second</dt><dd id="fps">–</dd></div><div><dt>Brightness</dt><dd id="bri">–</dd></div></dl>
+<div class="tbar rec"><button class="btn" type="button" id="snap" disabled>Save a photo</button><label class="chk"><input type="checkbox" id="mir" checked> Mirror the picture</label></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},go=$('go'),say=$('say'),dev=$('dev'),vid=$('vid'),stream,tick,frames,since,turn=0,dark=0;
+var small=document.createElement('canvas');small.width=64;small.height=36;var sg=small.getContext('2d',{willReadFrequently:true});
+function msg(t,c){if(say.textContent!==t)say.textContent=t;say.className='say '+(c||'')}
+function problem(e){
+  if(e.name==='NotAllowedError'||e.name==='SecurityError')return 'The camera is blocked. Click the icon left of the web address, allow the camera, then try again. On Windows also check Settings > Privacy & security > Camera.';
+  if(e.name==='NotFoundError'||e.name==='OverconstrainedError')return 'No camera found. Plug one in, or check that it isn’t switched off with a key or a slider on the laptop.';
+  if(e.name==='NotReadableError'||e.name==='AbortError')return 'The camera is there, but another app may be using it. Close Teams, Zoom or other video apps, then try again.';
+  return 'The camera could not be started ('+(e.name||'unknown problem')+').'}
+function stop(){turn++;clearInterval(tick);if(stream)stream.getTracks().forEach(function(t){t.onended=null;t.stop()});stream=null;vid.srcObject=null;
+  go.textContent='Start webcam test';$('snap').disabled=true;$('ph').hidden=false;['res','mp','fps','bri'].forEach(function(i){$(i).textContent='–'})}
+function start(id){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('This browser can’t use the camera on this page. Try a current Edge, Chrome, Firefox or Safari.','bad');return}
+  stop();var mine=turn;go.disabled=true;msg('Waiting for your permission…');
+  var v={width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}};if(id)v.deviceId={exact:id};
+  navigator.mediaDevices.getUserMedia({video:v}).then(function(s){
+    if(mine!==turn){s.getTracks().forEach(function(t){t.stop()});return}
+    stream=s;var t=s.getVideoTracks()[0],set=t.getSettings?t.getSettings():{};vid.srcObject=s;vid.play().catch(function(){});
+    t.onended=function(){stop();msg('The camera was unplugged or switched off.','bad')};
+    $('ph').hidden=true;go.textContent='Stop';go.disabled=false;$('snap').disabled=false;msg('Starting the camera…');
+    frames=0;dark=0;since=performance.now();if(vid.requestVideoFrameCallback)(function f(){vid.requestVideoFrameCallback(function(){if(mine!==turn)return;frames++;f()})})();
+    tick=setInterval(function(){measure(set)},1000);list(set.deviceId)
+  }).catch(function(e){if(mine!==turn)return;stop();go.disabled=false;msg(problem(e),'bad')})}
+function measure(set){var w=vid.videoWidth,h=vid.videoHeight;if(!w){return}
+  $('res').textContent=w+' × '+h;$('mp').textContent=(w*h/1e6).toFixed(1);
+  var n=performance.now();$('fps').textContent=vid.requestVideoFrameCallback?Math.round(frames*1000/(n-since)):set.frameRate?Math.round(set.frameRate):'–';frames=0;since=n;
+  sg.drawImage(vid,0,0,64,36);var d=sg.getImageData(0,0,64,36).data,s=0,i;for(i=0;i<d.length;i+=4)s+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;var b=s/(d.length/4)/255;
+  $('bri').textContent=Math.round(b*100)+'%';dark=b<.03?dark+1:0;
+  if(dark>2)msg('The camera runs, but the picture is black. Open the cover or shutter, and check for a camera key on your keyboard.','bad');
+  else if(b<.2)msg('Your webcam works. The picture is dark: a light in front of you helps.','good');else msg('Your webcam works.','good')}
+function list(cur){navigator.mediaDevices.enumerateDevices().then(function(d){
+  d=d.filter(function(x){return x.kind==='videoinput'});dev.textContent='';
+  d.forEach(function(x,i){var o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||'Camera '+(i+1);o.selected=x.deviceId===cur;dev.appendChild(o)});$('devl').hidden=d.length<2}).catch(function(){})}
+function mirror(){vid.style.transform=$('mir').checked?'scaleX(-1)':'none'}
+go.onclick=function(){if(stream){stop();msg('Stopped. The camera is off.')}else start()};
+dev.onchange=function(){start(dev.value)};$('mir').onchange=mirror;mirror();
+$('snap').onclick=function(){if(!vid.videoWidth)return;var c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;var g=c.getContext('2d');
+  if($('mir').checked){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(vid,0,0);
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='webcam-test.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)})};
+window.addEventListener('pagehide',stop);
+})();
+</script>
+
+<div class="getapp"><img src="../images/camera-light.png" alt="" width="64" height="64"><div class="t"><h2>Know when an app turns your camera on</h2><p>Camera Light shows a red dot on screen whenever any app uses your webcam, with the app&#x27;s name. Free.</p></div><a class="btn" href="https://apps.microsoft.com/detail/9N3SJQJFRS90" rel="noopener">Get it from Microsoft Store</a><a class="more" style="margin:0" href="../apps/camera-light.html">Details</a></div></div>
+<section style="padding:56px 0 0"><div class="wrap about"><h2>Good to know</h2>
+<h3>Can anyone see me?</h3><p>No. The picture stays in this browser tab and is never uploaded. A photo you save goes only to your own Downloads folder.</p><h3>The picture is black</h3><ul><li>Open the camera cover or shutter.</li><li>Look for a key with a camera symbol on your laptop and press it.</li><li>Close other apps that use the camera, such as Teams or Zoom.</li><li>Windows: <b>Settings &gt; Privacy &amp; security &gt; Camera</b>. Turn on access for apps and desktop apps.</li></ul><h3>Why is the resolution lower than my camera&#x27;s?</h3><p>The page asks for up to 4K, and the browser gives the best video format the camera offers. Some makers advertise the size of photos, which is larger than the video.</p><h3>Why do I get fewer than 30 frames per second?</h3><p>In a dark room most webcams slow down to collect more light. Switch on a lamp and watch the number rise.</p></div></section>
+<section style="padding:56px 0"><div class="wrap"><h2>More free tests</h2><div class="tcards"><a href="mic-test.html"><b>Mic test</b>See your voice on a level meter, then record and play it back.</a><a href="keyboard-test.html"><b>Keyboard test</b>Press keys and see which ones work, including several at once.</a><a href="dead-pixel-test.html"><b>Dead pixel test</b>Fill the screen with plain colors to find dead pixels and burn-in.</a></div></div></section>
+<section style="padding:0 0 72px"><div class="wrap"><h2>Windows apps that fit</h2><div class="others"><a href="../apps/app-lock.html"><img src="../images/app-lock.png" alt="" width="44" height="44">App Lock</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><a class="brand" href="../"><img src="../images/byteacre-icon.svg" alt="" width="26" height="26"> ByteAcre</a>
+<p>Optimized apps for Windows 10 and 11.</p></div>
+<div class="fl"><a href="../#apps">Apps</a><a href="../tools/">Free tools</a><a href="../privacy.html">Privacy</a><a href="mailto:byteacre.support@gmail.com">byteacre.support@gmail.com</a><a href="https://github.com/byteAcre" rel="noopener">GitHub</a></div>
+<div class="copy">© 2026 ByteAcre</div></div></footer>
+</body>
+</html>
