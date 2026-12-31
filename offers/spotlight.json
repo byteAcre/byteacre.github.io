@@ -1,1 +1,18 @@
-{}
+{
+  "speedmeter": {
+    "id": "speakkey-1",
+    "name": "SpeakKey",
+    "text": "Hold a key, speak, and your words are typed in any app. Free to start.",
+    "button": "See it in the Store",
+    "logo": "https://byteacre.github.io/images/speakkey.png",
+    "link": "ms-windows-store://pdp/?ProductId=9NVT0401W3H2&cid=speedmeter"
+  },
+  "systemmeter": {
+    "id": "speakkey-1",
+    "name": "SpeakKey",
+    "text": "Hold a key, speak, and your words are typed in any app. Free to start.",
+    "button": "See it in the Store",
+    "logo": "https://byteacre.github.io/images/speakkey.png",
+    "link": "ms-windows-store://pdp/?ProductId=9NVT0401W3H2&cid=systemmeter"
+  }
+}
